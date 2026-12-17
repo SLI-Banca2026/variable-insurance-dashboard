@@ -553,13 +553,32 @@
     ws.getRow(1).height = 30;
 
     ws.mergeCells(2, 1, 2, totalCols);
-    var dateCell = ws.getCell(2, 1);
-    dateCell.value = "(" + displayDate + " 기준, 출처: 생명보험협회 공시실)";
+    var noticeCell = ws.getCell(2, 1);
+    noticeCell.value = {
+      richText: [
+        { text: "교육용  ", font: { size: 16, bold: true, color: { argb: "FF1C2333" } } },
+        { text: "판매자 교육용 요약자료이며, 고객에게 제시·교부 금지 / 정확한 내용은 약관과 상품설명서를 확인하시기 바랍니다", font: { size: 10.5, bold: true, color: { argb: "FF1C2333" } } }
+      ]
+    };
+    noticeCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    ws.getRow(2).height = 32;
+    for (var nc = 1; nc <= totalCols; nc++) {
+      ws.getCell(2, nc).border = {
+        top: { style: "medium", color: { argb: "FF1C2333" } },
+        bottom: { style: "medium", color: { argb: "FF1C2333" } },
+        left: nc === 1 ? { style: "medium", color: { argb: "FF1C2333" } } : undefined,
+        right: nc === totalCols ? { style: "medium", color: { argb: "FF1C2333" } } : undefined
+      };
+    }
+
+    ws.mergeCells(3, 1, 3, totalCols);
+    var dateCell = ws.getCell(3, 1);
+    dateCell.value = "(" + displayDate + " 기준)";
     dateCell.font = { size: 10.5, bold: true, color: { argb: "FF7A5620" } };
     dateCell.alignment = { horizontal: "right" };
-    ws.getRow(2).height = 18;
+    ws.getRow(3).height = 18;
 
-    var headerRowIdx = 3;
+    var headerRowIdx = 4;
     var headers = ["카테고리", "펀드명", "설정일", "총보수(%)", "순자산액(억)", "펀드특징"]
       .concat(PERIOD_COLS.map(function (p) { return p.label + "(%)"; }));
     headers.forEach(function (h, i) {
@@ -612,6 +631,20 @@
         };
       }
     }
+
+    var footerLines = [
+      "※ 출처: 생명보험협회 공시실(pub.insure.or.kr) > 상품비교공시 > 변액보험 > 펀드공시, 삼성생명(L03) 기준 (" + displayDate + " 기준)",
+      "※ 본 자료는 정보 제공을 목적으로 자동 수집된 펀드 수익률 자료입니다."
+    ];
+    footerLines.forEach(function (text, i) {
+      var fr = lastRow + 2 + i;
+      ws.mergeCells(fr, 1, fr, totalCols);
+      var fc = ws.getCell(fr, 1);
+      fc.value = text;
+      fc.font = { size: 10, color: { argb: "FF5B6478" } };
+      fc.alignment = { horizontal: "left", vertical: "middle" };
+      ws.getRow(fr).height = 16;
+    });
 
     var firstDataRow = headerRowIdx + 1;
     PERIOD_COLS.forEach(function (p, i) {
