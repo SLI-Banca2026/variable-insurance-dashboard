@@ -545,40 +545,51 @@
 
     var displayDate = activeDate || document.getElementById("stdDateInput").value;
 
-    ws.mergeCells(1, 1, 1, totalCols);
-    var titleCell = ws.getCell(1, 1);
-    titleCell.value = "삼성생명 변액보험 펀드 수익률 안내";
-    titleCell.font = { size: 18, bold: true, color: { argb: "FF1C2333" } };
-    titleCell.alignment = { horizontal: "center", vertical: "middle" };
-    ws.getRow(1).height = 30;
+    // 1행: 빈 행 / 2~3행: 오른쪽 교육용 안내 박스 / 4행: 빈 행 / 5행: 제목 / 6행: 빈 행 / 7행: 기준일 / 8행: 헤더
+    var noticeLabelCol = totalCols - 6;
+    var noticeTextCol = noticeLabelCol + 1;
+    var noticeLine = { style: "thin", color: { argb: "FF1C2333" } };
 
-    ws.mergeCells(2, 1, 2, totalCols);
-    var noticeCell = ws.getCell(2, 1);
-    noticeCell.value = {
-      richText: [
-        { text: "교육용  ", font: { size: 16, bold: true, color: { argb: "FF1C2333" } } },
-        { text: "판매자 교육용 요약자료이며, 고객에게 제시·교부 금지 / 정확한 내용은 약관과 상품설명서를 확인하시기 바랍니다", font: { size: 10.5, bold: true, color: { argb: "FF1C2333" } } }
-      ]
-    };
-    noticeCell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    ws.getRow(2).height = 32;
-    for (var nc = 1; nc <= totalCols; nc++) {
-      ws.getCell(2, nc).border = {
-        top: { style: "medium", color: { argb: "FF1C2333" } },
-        bottom: { style: "medium", color: { argb: "FF1C2333" } },
-        left: nc === 1 ? { style: "medium", color: { argb: "FF1C2333" } } : undefined,
-        right: nc === totalCols ? { style: "medium", color: { argb: "FF1C2333" } } : undefined
-      };
+    ws.mergeCells(2, noticeLabelCol, 3, noticeLabelCol);
+    var noticeLabel = ws.getCell(2, noticeLabelCol);
+    noticeLabel.value = "교육용";
+    noticeLabel.font = { size: 14, bold: true, color: { argb: "FF1C2333" } };
+    noticeLabel.alignment = { horizontal: "center", vertical: "middle" };
+
+    ws.mergeCells(2, noticeTextCol, 3, totalCols);
+    var noticeText = ws.getCell(2, noticeTextCol);
+    noticeText.value = "판매자 교육용 요약자료이며, 고객에게 제시·교부 금지\n정확한 내용은 약관과 상품설명서를 확인하시기 바랍니다.";
+    noticeText.font = { size: 10.5, color: { argb: "FF1C2333" } };
+    noticeText.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+
+    for (var nr = 2; nr <= 3; nr++) {
+      for (var nc = noticeLabelCol; nc <= totalCols; nc++) {
+        ws.getCell(nr, nc).border = {
+          top: nr === 2 ? noticeLine : undefined,
+          bottom: nr === 3 ? noticeLine : undefined,
+          left: nc === noticeLabelCol ? noticeLine : undefined,
+          right: (nc === noticeLabelCol || nc === totalCols) ? noticeLine : undefined
+        };
+      }
     }
+    ws.getRow(2).height = 20;
+    ws.getRow(3).height = 20;
 
-    ws.mergeCells(3, 1, 3, totalCols);
-    var dateCell = ws.getCell(3, 1);
+    ws.mergeCells(5, 1, 5, totalCols);
+    var titleCell = ws.getCell(5, 1);
+    titleCell.value = "삼성생명 변액보험 펀드 수익률 안내";
+    titleCell.font = { size: 22, bold: true, color: { argb: "FF1C2333" } };
+    titleCell.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(5).height = 40;
+
+    ws.mergeCells(7, 1, 7, totalCols);
+    var dateCell = ws.getCell(7, 1);
     dateCell.value = "(" + displayDate + " 기준)";
     dateCell.font = { size: 10.5, bold: true, color: { argb: "FF7A5620" } };
     dateCell.alignment = { horizontal: "right" };
-    ws.getRow(3).height = 18;
+    ws.getRow(7).height = 18;
 
-    var headerRowIdx = 4;
+    var headerRowIdx = 8;
     var headers = ["카테고리", "펀드명", "설정일", "총보수(%)", "순자산액(억)", "펀드특징"]
       .concat(PERIOD_COLS.map(function (p) { return p.label + "(%)"; }));
     headers.forEach(function (h, i) {
